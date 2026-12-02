@@ -1,3 +1,13 @@
+import { timingSafeEqual } from "node:crypto";
+
+/** Igualdade em tempo constante: não vaza, pelo tempo de resposta, o acerto. */
+function tempoConstante(a: string, b: string): boolean {
+  const ba = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ba.length !== bb.length) return false;
+  return timingSafeEqual(ba, bb);
+}
+
 /**
  * Guarda das rotas internas (/internal/*).
  * Exige o header x-internal-token igual a ML_INTERNAL_API_TOKEN.
@@ -13,9 +23,10 @@ export function requireInternalToken(request: Request): Response | null {
 
   if (!expected) return deny("ML_INTERNAL_API_TOKEN não configurado no servidor.", 503);
 
-  const url = new URL(request.url);
-  const provided = (request.headers.get("x-internal-token") ?? url.searchParams.get("token") ?? "").trim();
-  if (!provided || provided !== expected) return deny("unauthorized", 401);
+  // Só pelo header e em tempo constante: aceitar ?token= na URL deixava o
+  // segredo cair em log de servidor/proxy.
+  const provided = (request.headers.get("x-internal-token") ?? "").trim();
+  if (!provided || !tempoConstante(provided, expected)) return deny("unauthorized", 401);
 
   return null;
 }
