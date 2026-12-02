@@ -128,7 +128,8 @@ export const adminDashboard = createServerFn({ method: "GET" })
     };
 
     const countConnections = async (apply?: (q: any) => any) => {
-      let q = admin.from("ml_connections").select("id", { count: "exact", head: true });
+      // Contas excluídas (lixeira) não entram nas contagens do dashboard.
+      let q = admin.from("ml_connections").select("id", { count: "exact", head: true }).neq("status", "excluida");
       if (!context.user.isAdmin) q = q.eq("owner_user_id", context.user.userId);
       if (apply) q = apply(q);
       const { count: c } = await q;
@@ -184,6 +185,7 @@ export const adminDashboard = createServerFn({ method: "GET" })
 
     let accountsQuery = db("ml_connections")
       .select("id, nickname, ml_user_id, status, last_sync_at, last_sync_status, expires_at")
+      .neq("status", "excluida")
       .order("created_at", { ascending: false })
       .limit(8);
     if (!context.user.isAdmin) accountsQuery = accountsQuery.eq("owner_user_id", context.user.userId);
@@ -1254,6 +1256,7 @@ export const adminErrors = createServerFn({ method: "GET" })
     let accQuery = db("ml_connections")
       .select("id, nickname, ml_user_id, status, last_error, updated_at")
       .not("last_error", "is", null)
+      .neq("status", "excluida")
       .order("updated_at", { ascending: false })
       .limit(60);
     if (!context.user.isAdmin) accQuery = accQuery.eq("owner_user_id", context.user.userId);
