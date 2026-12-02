@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import mascoteBoneco from "@/assets/mascote-boneco.png";
 
-// O painel oculto só abre com 5 cliques no mascote, mas era baixado em
+// O painel abre com 2 cliques (todos) ou 5 cliques (só recentes), mas era baixado em
 // TODA página (arrasta react-query, tabelas e a camada de dados junto).
 // Sob demanda, sai do carregamento inicial de todo o site.
 const AdminPanel = lazy(() => import("./AdminPanel").then((m) => ({ default: m.AdminPanel })));
@@ -19,14 +19,15 @@ const FALAS = [
   "Estou sempre por aqui, de pé, esperando você 😄",
 ];
 
-/** Mascote boneco 3D no canto. 1 clique abre o chat; 5 cliques abrem o painel oculto. */
+/** Mascote 3D. 1 clique: chat · 2 cliques: painel (todos) · 5 cliques: painel (só nº 30+). */
 export function Mascot() {
   const [admin, setAdmin] = useState(false);
+  const [modoAdmin, setModoAdmin] = useState<"tudo" | "recentes">("tudo");
   const [chat, setChat] = useState(false);
   const [msgs, setMsgs] = useState<string[]>([]);
   const [typing, setTyping] = useState(false);
   const [pop, setPop] = useState(false);
-  const cliques = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
+  const cliques = useRef<{ n: number; timer: ReturnType<typeof setTimeout> | null }>({ n: 0, timer: null });
   const idx = useRef(0);
   const scroller = useRef<HTMLDivElement | null>(null);
 
@@ -64,27 +65,36 @@ export function Mascot() {
     setPop(true);
     setTimeout(() => setPop(false), 420);
 
-    // Gesto secreto: 5 cliques (em até 1,5s entre eles) abrem o painel oculto,
-    // sem nenhum aviso. Clique normal só abre/fecha o chat do Téo.
-    const agora = Date.now();
+    // Conta os cliques do "estouro" e decide no fim:
+    //   1 clique  → chat do Téo
+    //   2 cliques → painel com TODOS os pedidos
+    //   5 cliques → painel só com os pedidos do nº 30 pra cima
+    //   3 ou 4    → nada (evita abrir sem querer)
     const c = cliques.current;
-    if (agora - c.t > 1500) c.n = 0;
     c.n += 1;
-    c.t = agora;
-    if (c.n >= 5) {
+    if (c.timer) clearTimeout(c.timer);
+    c.timer = setTimeout(() => {
+      const total = c.n;
       c.n = 0;
-      setChat(false);
-      setAdmin(true);
-      return;
-    }
-
-    setChat((v) => {
-      if (!v) {
-        setMsgs([]);
-        idx.current = 0;
+      c.timer = null;
+      if (total >= 5) {
+        setChat(false);
+        setModoAdmin("recentes");
+        setAdmin(true);
+      } else if (total === 2) {
+        setChat(false);
+        setModoAdmin("tudo");
+        setAdmin(true);
+      } else if (total === 1) {
+        setChat((v) => {
+          if (!v) {
+            setMsgs([]);
+            idx.current = 0;
+          }
+          return !v;
+        });
       }
-      return !v;
-    });
+    }, 400);
   };
 
   return (
@@ -138,7 +148,7 @@ export function Mascot() {
       </div>
       {admin && (
         <Suspense fallback={null}>
-          <AdminPanel onClose={() => setAdmin(false)} />
+          <AdminPanel onClose={() => setAdmin(false)} modo={modoAdmin} />
         </Suspense>
       )}
     </>
