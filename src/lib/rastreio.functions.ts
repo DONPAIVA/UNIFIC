@@ -31,6 +31,17 @@ export const rastrearPorCodigo = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     if (!data.code) return { pedido: null as any };
+
+    // Firewall: barra IP bloqueado e corta força bruta de código (script/curl).
+    const { guardRastreio } = await import("./server/rate-limit.server");
+    const guard = await guardRastreio(getRequest().headers, "codigo");
+    if (!guard.ok) {
+      if (guard.motivo === "flood") {
+        throw new Error("Muitas consultas em pouco tempo. Aguarde um minuto e tente de novo.");
+      }
+      return { pedido: null as any }; // IP bloqueado
+    }
+
     const { db } = await import("./server/db.server");
 
     const buscar = async (termo: string, parcial = false) => {
@@ -44,7 +55,9 @@ export const rastrearPorCodigo = createServerFn({ method: "POST" })
     let achado = await buscar(data.code);
     const semPontuacao = data.code.replace(/[.\s]/g, "");
     if (!achado && semPontuacao && semPontuacao !== data.code) achado = await buscar(semPontuacao);
-    if (!achado && semPontuacao.length >= 4) achado = await buscar(semPontuacao, true);
+    // A busca PARCIAL (ilike %termo%) a partir de 4 caracteres foi removida de
+    // propósito: era ela que deixava enumerar pedidos com pouca informação.
+    // Agora só casa o código completo (com e sem pontuação).
 
     return { pedido: semCpf(achado) };
   });
@@ -56,6 +69,17 @@ export const rastrearPorCpf = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data }) => {
     if (data.cpf.length !== 11) return { pedidos: [] as any[] };
+
+    // Firewall: mesmo tratamento da busca por código.
+    const { guardRastreio } = await import("./server/rate-limit.server");
+    const guard = await guardRastreio(getRequest().headers, "cpf");
+    if (!guard.ok) {
+      if (guard.motivo === "flood") {
+        throw new Error("Muitas consultas em pouco tempo. Aguarde um minuto e tente de novo.");
+      }
+      return { pedidos: [] as any[] }; // IP bloqueado
+    }
+
     const { db } = await import("./server/db.server");
     const p = `${data.cpf.slice(0, 3)}.${data.cpf.slice(3, 6)}.${data.cpf.slice(6, 9)}-${data.cpf.slice(9)}`;
 
