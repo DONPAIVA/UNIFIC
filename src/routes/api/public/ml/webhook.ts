@@ -37,6 +37,22 @@ export const Route = createFileRoute("/api/public/ml/webhook")({
         if (!topic || !resource) return ok();
 
         const { db } = await import("@/lib/server/db.server");
+
+        /*
+         * Firewall do webhook: o Mercado Livre NÃO assina as notificações, então
+         * confirmamos que o user_id pertence a uma conta realmente conectada.
+         * Sem isto, qualquer um que descobrisse a URL poderia disparar
+         * processamento com notificação falsa. Respondemos 200 e ignoramos —
+         * o 200 evita que o Mercado Livre fique reenviando.
+         */
+        if (payload.user_id != null) {
+          const { data: conexao } = await db("ml_connections")
+            .select("id")
+            .eq("ml_user_id", String(payload.user_id))
+            .maybeSingle();
+          if (!conexao) return ok();
+        }
+
         const sentAt = payload.sent ? new Date(payload.sent).toISOString() : new Date().toISOString();
 
         // Idempotência: a mesma notificação nunca é processada duas vezes.
