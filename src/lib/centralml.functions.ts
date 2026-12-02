@@ -119,9 +119,19 @@ export const adminDashboard = createServerFn({ method: "GET" })
     const { db, admin } = await import("./server/db.server");
     const scope = await accountScope(context.user);
 
-    const count = async (table: string, apply?: (q: any) => any) => {
+    // IDs das contas excluídas (lixeira): os DADOS delas também saem das contagens.
+    const { data: exclRows } = await admin.from("ml_connections").select("id").eq("status", "excluida");
+    const contasExcluidas = (exclRows ?? []).map((r: any) => String(r.id));
+
+    // `porConta` (padrão true): nas tabelas que têm account_id, exclui as linhas
+    // das contas excluídas. Em rastreio_consultas (consulta pública, muitas sem
+    // conta) passa-se porConta=false, senão as consultas anônimas sumiriam.
+    const count = async (table: string, apply?: (q: any) => any, porConta = true) => {
       let q = admin.from(table).select("id", { count: "exact", head: true });
       q = scopeByAccount(q, scope);
+      if (porConta && contasExcluidas.length) {
+        q = q.not("account_id", "in", `(${contasExcluidas.join(",")})`);
+      }
       if (apply) q = apply(q);
       const { count: c } = await q;
       return c ?? 0;
@@ -162,8 +172,8 @@ export const adminDashboard = createServerFn({ method: "GET" })
       count("ml_shipment_events"),
       count("ml_sync_runs", (q: any) => q.eq("status", "error")),
       count("ml_orders", (q: any) => q.gte("date_created", since24h)),
-      count("rastreio_consultas"),
-      count("rastreio_consultas", (q: any) => q.gte("created_at", since24h)),
+      count("rastreio_consultas", undefined, false),
+      count("rastreio_consultas", (q: any) => q.gte("created_at", since24h), false),
     ]);
 
     // Webhooks não têm account_id — o vínculo é por ml_user_id.
