@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { supabase } from "@/integrations/supabase/client";
 
 /**
  * O que ainda fala direto com o banco pela chave pública: APENAS o ENVIO dos
@@ -26,6 +25,9 @@ export type TableName = "reclamacoes" | "solicitacoes_nf" | "cotacoes_frete";
  * enviaram (ali tem nome, e-mail e telefone).
  */
 export async function insertTable(table: TableName, row: Record<string, unknown>) {
-  const { error } = await (supabase as any).from(table).insert(row);
-  if (error) throw error;
+  // Passa pelo SERVIDOR: traduz as colunas, valida, aplica rate-limit e grava
+  // com service_role. A escrita direta pela chave pública foi fechada no banco.
+  const { enviarFormulario } = await import("./formularios.functions");
+  const r = (await enviarFormulario({ data: { tabela: table, campos: row } })) as { ok: boolean };
+  if (!r || r.ok !== true) throw new Error("Não foi possível enviar. Tente novamente em instantes.");
 }
