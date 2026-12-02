@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
-import { toast } from "sonner";
 import mascoteBoneco from "@/assets/mascote-boneco.png";
 
-// O painel oculto só abre com duplo clique no mascote, mas era baixado em
+// O painel oculto só abre com 5 cliques no mascote, mas era baixado em
 // TODA página (arrasta react-query, tabelas e a camada de dados junto).
 // Sob demanda, sai do carregamento inicial de todo o site.
 const AdminPanel = lazy(() => import("./AdminPanel").then((m) => ({ default: m.AdminPanel })));
@@ -20,14 +19,14 @@ const FALAS = [
   "Estou sempre por aqui, de pé, esperando você 😄",
 ];
 
-/** Mascote boneco 3D no canto. 1 clique abre o chat automático, 2 cliques abrem o painel oculto. */
+/** Mascote boneco 3D no canto. 1 clique abre o chat; 5 cliques abrem o painel oculto. */
 export function Mascot() {
   const [admin, setAdmin] = useState(false);
   const [chat, setChat] = useState(false);
   const [msgs, setMsgs] = useState<string[]>([]);
   const [typing, setTyping] = useState(false);
   const [pop, setPop] = useState(false);
-  const clickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cliques = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
   const idx = useRef(0);
   const scroller = useRef<HTMLDivElement | null>(null);
 
@@ -64,27 +63,28 @@ export function Mascot() {
   const handleClick = () => {
     setPop(true);
     setTimeout(() => setPop(false), 420);
-    if (clickTimer.current) return; // segundo clique é tratado no onDoubleClick
-    clickTimer.current = setTimeout(() => {
-      clickTimer.current = null;
-      setChat((v) => {
-        if (!v) {
-          setMsgs([]);
-          idx.current = 0;
-        }
-        return !v;
-      });
-    }, 260);
-  };
 
-  const handleDoubleClick = () => {
-    if (clickTimer.current) {
-      clearTimeout(clickTimer.current);
-      clickTimer.current = null;
+    // Gesto secreto: 5 cliques (em até 1,5s entre eles) abrem o painel oculto,
+    // sem nenhum aviso. Clique normal só abre/fecha o chat do Téo.
+    const agora = Date.now();
+    const c = cliques.current;
+    if (agora - c.t > 1500) c.n = 0;
+    c.n += 1;
+    c.t = agora;
+    if (c.n >= 5) {
+      c.n = 0;
+      setChat(false);
+      setAdmin(true);
+      return;
     }
-    setChat(false);
-    setAdmin(true);
-    toast.info("Painel oculto aberto");
+
+    setChat((v) => {
+      if (!v) {
+        setMsgs([]);
+        idx.current = 0;
+      }
+      return !v;
+    });
   };
 
   return (
@@ -119,8 +119,7 @@ export function Mascot() {
         )}
         <button
           onClick={handleClick}
-          onDoubleClick={handleDoubleClick}
-          title="Falar com o Téo (duplo clique: painel)"
+          title="Falar com o Téo"
           aria-label="Abrir chat do mascote Téo"
           className="mascot-stand group relative block select-none"
         >
