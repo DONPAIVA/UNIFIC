@@ -249,11 +249,15 @@ async function scopedMlUserIds(user: Requester, scope: string[] | null): Promise
 
 export const adminAccounts = createServerFn({ method: "GET" })
   .middleware([requireAdminUser])
-  .handler(async ({ context }) => {
+  .inputValidator((input?: { incluirExcluidas?: boolean }) => ({
+    incluirExcluidas: Boolean(input?.incluirExcluidas),
+  }))
+  .handler(async ({ data: filtro, context }) => {
     const { db, admin } = await import("./server/db.server");
 
     let q = db("ml_connections").select(ACCOUNT_FIELDS).order("created_at", { ascending: false });
     if (!context.user.isAdmin) q = q.eq("owner_user_id", context.user.userId);
+    if (!filtro.incluirExcluidas) q = q.neq("status", "excluida");
     const { data } = await q;
     const accounts = data ?? [];
 
@@ -507,6 +511,74 @@ export const adminDisconnectAccount = createServerFn({ method: "POST" })
       detail: error ? { message: error.message } : null,
     });
     if (error) throw new Error("Não foi possível desconectar a conta.");
+    return { ok: true };
+  });
+
+/**
+ * Exclusão reversível de conta (lixeira).
+ *
+ * Marca a conexão como `excluida`: ela some da listagem padrão e sai da
+ * sincronização (o cron só mexe em active/syncing/error). Os tokens ficam
+ * intactos, então restaurar é imediato, sem nova autorização do cliente.
+ */
+export const adminExcluirConta = createServerFn({ method: "POST" })
+  .middleware([requireAdminUser])
+  .inputValidator((input: { id: string; motivo?: string }) => ({
+    id: String(input.id),
+    motivo: String(input.motivo ?? "").slice(0, 300),
+  }))
+  .handler(async ({ data, context }) => {
+    await requireOwnedAccount(context.user, data.id);
+    const { db } = await import("./server/db.server");
+    const { logAudit } = await import("./server/audit.server");
+
+    const { error } = await db("ml_connections")
+      .update({
+        status: "excluida",
+        last_error: data.motivo || "Excluída pelo administrador.",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.id);
+
+    await logAudit({
+      adminUserId: context.user.userId,
+      adminEmail: context.user.email,
+      ip: context.user.ip,
+      action: "conta.excluir",
+      entity: "ml_connections",
+      entityId: data.id,
+      accountId: data.id,
+      success: !error,
+      detail: { motivo: data.motivo || null },
+    });
+    if (error) throw new Error("Não foi possível excluir a conta.");
+    return { ok: true };
+  });
+
+/** Restaura uma conta excluída: volta ao status ativo, com os tokens intactos. */
+export const adminRestaurarConta = createServerFn({ method: "POST" })
+  .middleware([requireAdminUser])
+  .inputValidator((input: { id: string }) => ({ id: String(input.id) }))
+  .handler(async ({ data, context }) => {
+    await requireOwnedAccount(context.user, data.id);
+    const { db } = await import("./server/db.server");
+    const { logAudit } = await import("./server/audit.server");
+
+    const { error } = await db("ml_connections")
+      .update({ status: "active", last_error: null, updated_at: new Date().toISOString() })
+      .eq("id", data.id);
+
+    await logAudit({
+      adminUserId: context.user.userId,
+      adminEmail: context.user.email,
+      ip: context.user.ip,
+      action: "conta.restaurar",
+      entity: "ml_connections",
+      entityId: data.id,
+      accountId: data.id,
+      success: !error,
+    });
+    if (error) throw new Error("Não foi possível restaurar a conta.");
     return { ok: true };
   });
 
