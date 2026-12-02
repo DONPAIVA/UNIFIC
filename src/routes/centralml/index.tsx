@@ -784,6 +784,24 @@ function CentralML() {
   /** Conta selecionada — todas as abas filtram por ela quando definida. */
   const [accountId, setAccountId] = useState<string | null>(null);
 
+  /**
+   * Gesto secreto: 5 cliques em "OLHO DE DEUS ML" (em até 1,5s entre eles)
+   * alternam a exibição das contas excluídas na aba Contas. Sem botão à vista.
+   */
+  const [mostrarExcluidas, setMostrarExcluidas] = useState(false);
+  const cliquesTitulo = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
+  const aoTocarTitulo = () => {
+    const agora = Date.now();
+    const r = cliquesTitulo.current;
+    if (agora - r.t > 1500) r.n = 0;
+    r.n += 1;
+    r.t = agora;
+    if (r.n >= 5) {
+      r.n = 0;
+      setMostrarExcluidas((v) => !v);
+    }
+  };
+
   // Sem barras de rolagem e escala menor no computador — só enquanto o painel
   // está aberto (regras em styles.css, classe "centralml").
   useEffect(() => {
@@ -965,7 +983,12 @@ function CentralML() {
 
           <img src={mlLogo} alt="Mercado Livre" className="h-10 w-10 shrink-0 rounded-xl shadow-sm" width={40} height={40} />
           <div className="min-w-0 leading-none">
-            <span className="block truncate text-lg font-black tracking-tight text-[#1F5FD4] sm:text-xl">OLHO DE DEUS ML</span>
+            <span
+              onClick={aoTocarTitulo}
+              className="block truncate select-none text-lg font-black tracking-tight text-[#1F5FD4] sm:text-xl"
+            >
+              OLHO DE DEUS ML
+            </span>
             <span className="mt-1 hidden text-[10px] font-black uppercase tracking-[0.16em] text-[#1F5FD4]/80 sm:block">
               Painel do Mercado Livre
             </span>
@@ -1049,7 +1072,9 @@ function CentralML() {
                 }}
               />
             )}
-            {tab === "contas" && <ContasTab accountId={accountId} onSelect={setAccountId} />}
+            {tab === "contas" && (
+              <ContasTab accountId={accountId} onSelect={setAccountId} mostrarExcluidas={mostrarExcluidas} />
+            )}
             {tab === "aovivo" && <AoVivoTab />}
             {tab === "clientes" && <ClientesTab />}
             {tab === "pedidos" && <PedidosTab accountId={accountId} />}
@@ -1591,10 +1616,17 @@ function DashboardTab({ onOpenAccount }: { onOpenAccount: (id: string) => void }
 /* Contas                                                                     */
 /* ========================================================================== */
 
-function ContasTab({ accountId, onSelect }: { accountId: string | null; onSelect: (id: string | null) => void }) {
-  const [verExcluidas, setVerExcluidas] = useState(false);
-  const { data, loading, error, reload } = useAsync(["contas", verExcluidas], () =>
-    adminAccounts({ data: { incluirExcluidas: verExcluidas } }),
+function ContasTab({
+  accountId,
+  onSelect,
+  mostrarExcluidas = false,
+}: {
+  accountId: string | null;
+  onSelect: (id: string | null) => void;
+  mostrarExcluidas?: boolean;
+}) {
+  const { data, loading, error, reload } = useAsync(["contas", mostrarExcluidas], () =>
+    adminAccounts({ data: { incluirExcluidas: mostrarExcluidas } }),
   );
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -1623,15 +1655,9 @@ function ContasTab({ accountId, onSelect }: { accountId: string | null; onSelect
     <Panel
       title={`Contas que autorizaram o aplicativo (${accounts.length})`}
       right={
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
-            <input type="checkbox" checked={verExcluidas} onChange={(e) => setVerExcluidas(e.target.checked)} />
-            Mostrar excluídas
-          </label>
-          <button onClick={reload} className="rounded-lg bg-zinc-100 p-1.5 text-zinc-600 hover:bg-zinc-200">
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button onClick={reload} className="rounded-lg bg-zinc-100 p-1.5 text-zinc-600 hover:bg-zinc-200">
+          <RefreshCw className="h-3.5 w-3.5" />
+        </button>
       }
     >
       {feedback && (
@@ -1775,7 +1801,7 @@ function ContasTab({ accountId, onSelect }: { accountId: string | null; onSelect
                     <button
                       disabled={busy !== null}
                       onClick={() => {
-                        if (!confirm(`Excluir ${a.nickname || a.ml_user_id} da lista?\n\nA conta vai para a lixeira: some da listagem e para de sincronizar, mas os tokens ficam guardados. Dá para restaurar depois marcando "Mostrar excluídas".`)) return;
+                        if (!confirm(`Excluir ${a.nickname || a.ml_user_id} da lista?\n\nA conta vai para a lixeira: some da listagem e para de sincronizar, mas os tokens ficam guardados e dá para restaurar depois.`)) return;
                         void run("Excluir", a.id, () => adminExcluirConta({ data: { id: a.id } }));
                       }}
                       className="rounded-md bg-red-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-red-800 disabled:opacity-50"
