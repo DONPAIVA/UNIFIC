@@ -614,7 +614,7 @@ const empty = {
 
 type Form = typeof empty & { id?: string };
 
-export function AdminPanel({ onClose }: { onClose: () => void }) {
+export function AdminPanel({ onClose, modo = "tudo" }: { onClose: () => void; modo?: "tudo" | "recentes" }) {
   /*
    * Entrada pelo mesmo login da Olho de Deus ML.
    *
@@ -629,21 +629,6 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     "verificando",
   );
   const [tab, setTab] = useState<"pedidos" | "nf" | "reclamacoes" | "cotacoes">("pedidos");
-
-  // Lista oculta por padrão: 5 toques no título revelam (e escondem de novo).
-  const [revelado, setRevelado] = useState(false);
-  const toquesTitulo = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
-  const aoTocarTitulo = () => {
-    const agora = Date.now();
-    const r = toquesTitulo.current;
-    if (agora - r.t > 1500) r.n = 0;
-    r.n += 1;
-    r.t = agora;
-    if (r.n >= 5) {
-      r.n = 0;
-      setRevelado((v) => !v);
-    }
-  };
 
   const conferir = useCallback(async () => {
     setEstado("verificando");
@@ -694,8 +679,8 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     );
   }
 
-  const conteudo = (
-    <>
+  return (
+    <Shell onClose={onClose} title="Painel Únific+ — Administração">
       <ChaveRastreioLivre />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -714,51 +699,17 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      {tab === "pedidos" ? <PedidosAdmin /> : <TableView table={tab === "nf" ? "solicitacoes_nf" : tab === "reclamacoes" ? "reclamacoes" : "cotacoes_frete"} />}
-    </>
-  );
-
-  return (
-    <Shell onClose={onClose} title="Painel Únific+ — Administração" onTitleClick={aoTocarTitulo}>
-      {revelado ? (
-        conteudo
-      ) : (
-        <div className="relative">
-          <div className="pointer-events-none select-none blur-md" aria-hidden>
-            {conteudo}
-          </div>
-          <div className="absolute inset-0 flex items-start justify-center pt-20">
-            <div className="rounded-lg border border-border bg-card/95 px-4 py-3 text-center text-sm font-semibold shadow-lg">
-              🔒 Lista oculta. Toque 5× no título acima para revelar.
-            </div>
-          </div>
-        </div>
-      )}
+      {tab === "pedidos" ? <PedidosAdmin modo={modo} /> : <TableView table={tab === "nf" ? "solicitacoes_nf" : tab === "reclamacoes" ? "reclamacoes" : "cotacoes_frete"} />}
     </Shell>
   );
 }
 
-function Shell({
-  children,
-  onClose,
-  title,
-  onTitleClick,
-}: {
-  children: React.ReactNode;
-  onClose: () => void;
-  title: string;
-  onTitleClick?: () => void;
-}) {
+function Shell({ children, onClose, title }: { children: React.ReactNode; onClose: () => void; title: string }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:p-6">
       <div className="w-full max-w-5xl rounded-xl bg-card p-5 text-card-foreground shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
-          <h2
-            onClick={onTitleClick}
-            className={`font-display text-xl font-bold ${onTitleClick ? "cursor-default select-none" : ""}`}
-          >
-            {title}
-          </h2>
+          <h2 className="font-display text-xl font-bold">{title}</h2>
           <button onClick={onClose} aria-label="Fechar" className="rounded-md p-1 hover:bg-muted">
             <X className="h-5 w-5" />
           </button>
@@ -769,7 +720,7 @@ function Shell({
   );
 }
 
-function PedidosAdmin() {
+function PedidosAdmin({ modo = "tudo" }: { modo?: "tudo" | "recentes" }) {
   const qc = useQueryClient();
   const { data: pedidos, isLoading } = useQuery({
     queryKey: ["pedidos-admin"],
@@ -1033,12 +984,16 @@ function PedidosAdmin() {
               </tr>
             </thead>
             <tbody>
-              {(pedidos ?? []).map((p, i, todos) => (
+              {(pedidos ?? []).map((p, i, todos) => {
+                const numero = todos.length - i;
+                // Modo "recentes" (5 cliques): só mostra do nº 30 pra cima.
+                if (modo === "recentes" && numero < 30) return null;
+                return (
                 <tr key={p.id} className="border-b border-border">
                   {/* Numerado do mais antigo (1) ao mais novo: como a lista vem
                       do mais novo para o mais antigo, o número da primeira linha
                       é o total de rastreios cadastrados. */}
-                  <td className="p-2 font-mono font-bold text-muted-foreground">{todos.length - i}</td>
+                  <td className="p-2 font-mono font-bold text-muted-foreground">{numero}</td>
                   <td className="p-2 font-bold">{p.tracking_code}</td>
                   <td className="p-2">{MARKETPLACES.find((m) => m.id === p.marketplace)?.name ?? p.marketplace}</td>
                   <td className="p-2">{p.recipient}</td>
@@ -1098,7 +1053,8 @@ function PedidosAdmin() {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
               {(pedidos ?? []).length === 0 && (
                 <tr>
                   <td colSpan={11} className="p-4 text-center text-muted-foreground">Nenhum pedido cadastrado ainda.</td>
