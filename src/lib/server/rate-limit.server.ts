@@ -31,7 +31,7 @@ export type GuardResult = { ok: true } | { ok: false; motivo: "bloqueado" | "flo
  * Decide se esta consulta de rastreio pode seguir.
  * `kind` é só para o registro (código ou cpf).
  */
-export async function guardRastreio(headers: Headers, kind: "codigo" | "cpf"): Promise<GuardResult> {
+export async function guardRastreio(headers: Headers, kind: string): Promise<GuardResult> {
   try {
     const { db } = await import("./db.server");
     const { ipDeHeaders } = await import("./ip.server");
