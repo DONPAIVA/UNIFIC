@@ -87,6 +87,8 @@ import {
   adminDashboard,
   adminDiagnostico,
   adminDisconnectAccount,
+  adminExcluirConta,
+  adminRestaurarConta,
   adminLimparStates,
   adminEnviarMensagem,
   adminErrors,
@@ -1590,7 +1592,10 @@ function DashboardTab({ onOpenAccount }: { onOpenAccount: (id: string) => void }
 /* ========================================================================== */
 
 function ContasTab({ accountId, onSelect }: { accountId: string | null; onSelect: (id: string | null) => void }) {
-  const { data, loading, error, reload } = useAsync(["contas"], () => adminAccounts());
+  const [verExcluidas, setVerExcluidas] = useState(false);
+  const { data, loading, error, reload } = useAsync(["contas", verExcluidas], () =>
+    adminAccounts({ data: { incluirExcluidas: verExcluidas } }),
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -1618,9 +1623,15 @@ function ContasTab({ accountId, onSelect }: { accountId: string | null; onSelect
     <Panel
       title={`Contas que autorizaram o aplicativo (${accounts.length})`}
       right={
-        <button onClick={reload} className="rounded-lg bg-zinc-100 p-1.5 text-zinc-600 hover:bg-zinc-200">
-          <RefreshCw className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600">
+            <input type="checkbox" checked={verExcluidas} onChange={(e) => setVerExcluidas(e.target.checked)} />
+            Mostrar excluídas
+          </label>
+          <button onClick={reload} className="rounded-lg bg-zinc-100 p-1.5 text-zinc-600 hover:bg-zinc-200">
+            <RefreshCw className="h-3.5 w-3.5" />
+          </button>
+        </div>
       }
     >
       {feedback && (
@@ -1752,6 +1763,26 @@ function ContasTab({ accountId, onSelect }: { accountId: string | null; onSelect
                   >
                     Desconectar
                   </button>
+                  {a.status === "excluida" ? (
+                    <button
+                      disabled={busy !== null}
+                      onClick={() => run("Restaurar", a.id, () => adminRestaurarConta({ data: { id: a.id } }))}
+                      className="rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      Restaurar
+                    </button>
+                  ) : (
+                    <button
+                      disabled={busy !== null}
+                      onClick={() => {
+                        if (!confirm(`Excluir ${a.nickname || a.ml_user_id} da lista?\n\nA conta vai para a lixeira: some da listagem e para de sincronizar, mas os tokens ficam guardados. Dá para restaurar depois marcando "Mostrar excluídas".`)) return;
+                        void run("Excluir", a.id, () => adminExcluirConta({ data: { id: a.id } }));
+                      }}
+                      className="rounded-md bg-red-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-red-800 disabled:opacity-50"
+                    >
+                      Excluir
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>
