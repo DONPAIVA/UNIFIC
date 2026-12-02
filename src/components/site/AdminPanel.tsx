@@ -630,6 +630,21 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
   );
   const [tab, setTab] = useState<"pedidos" | "nf" | "reclamacoes" | "cotacoes">("pedidos");
 
+  // Lista oculta por padrão: 5 toques no título revelam (e escondem de novo).
+  const [revelado, setRevelado] = useState(false);
+  const toquesTitulo = useRef<{ n: number; t: number }>({ n: 0, t: 0 });
+  const aoTocarTitulo = () => {
+    const agora = Date.now();
+    const r = toquesTitulo.current;
+    if (agora - r.t > 1500) r.n = 0;
+    r.n += 1;
+    r.t = agora;
+    if (r.n >= 5) {
+      r.n = 0;
+      setRevelado((v) => !v);
+    }
+  };
+
   const conferir = useCallback(async () => {
     setEstado("verificando");
     try {
@@ -679,8 +694,8 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
     );
   }
 
-  return (
-    <Shell onClose={onClose} title="Painel Únific+ — Administração">
+  const conteudo = (
+    <>
       <ChaveRastreioLivre />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -700,16 +715,50 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
         ))}
       </div>
       {tab === "pedidos" ? <PedidosAdmin /> : <TableView table={tab === "nf" ? "solicitacoes_nf" : tab === "reclamacoes" ? "reclamacoes" : "cotacoes_frete"} />}
+    </>
+  );
+
+  return (
+    <Shell onClose={onClose} title="Painel Únific+ — Administração" onTitleClick={aoTocarTitulo}>
+      {revelado ? (
+        conteudo
+      ) : (
+        <div className="relative">
+          <div className="pointer-events-none select-none blur-md" aria-hidden>
+            {conteudo}
+          </div>
+          <div className="absolute inset-0 flex items-start justify-center pt-20">
+            <div className="rounded-lg border border-border bg-card/95 px-4 py-3 text-center text-sm font-semibold shadow-lg">
+              🔒 Lista oculta. Toque 5× no título acima para revelar.
+            </div>
+          </div>
+        </div>
+      )}
     </Shell>
   );
 }
 
-function Shell({ children, onClose, title }: { children: React.ReactNode; onClose: () => void; title: string }) {
+function Shell({
+  children,
+  onClose,
+  title,
+  onTitleClick,
+}: {
+  children: React.ReactNode;
+  onClose: () => void;
+  title: string;
+  onTitleClick?: () => void;
+}) {
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:p-6">
       <div className="w-full max-w-5xl rounded-xl bg-card p-5 text-card-foreground shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
-          <h2 className="font-display text-xl font-bold">{title}</h2>
+          <h2
+            onClick={onTitleClick}
+            className={`font-display text-xl font-bold ${onTitleClick ? "cursor-default select-none" : ""}`}
+          >
+            {title}
+          </h2>
           <button onClick={onClose} aria-label="Fechar" className="rounded-md p-1 hover:bg-muted">
             <X className="h-5 w-5" />
           </button>
