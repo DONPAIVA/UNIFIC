@@ -986,8 +986,8 @@ function PedidosAdmin({ modo = "tudo" }: { modo?: "tudo" | "recentes" }) {
             <tbody>
               {(pedidos ?? []).map((p, i, todos) => {
                 const numero = todos.length - i;
-                // Modo "recentes" (5 cliques): só mostra do nº 30 pra cima.
-                if (modo === "recentes" && numero < 30) return null;
+                // Modo "recentes" (5 cliques): só mostra do nº 1 ao 30 (esconde do 31 pra cima).
+                if (modo === "recentes" && numero > 30) return null;
                 return (
                 <tr key={p.id} className="border-b border-border">
                   {/* Numerado do mais antigo (1) ao mais novo: como a lista vem
