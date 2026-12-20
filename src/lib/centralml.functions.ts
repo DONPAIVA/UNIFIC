@@ -1143,6 +1143,105 @@ export const adminMarkReceived = createServerFn({ method: "POST" })
     return { ok: true, ...patch };
   });
 
+/**
+ * RECEBER O PRODUTO: marca o ENVIO do pedido como ENTREGUE no Mercado Livre
+ * (PUT /shipments/{id}, status=delivered). É independente do feedback —
+ * a avaliação continua podendo ser enviada depois, pela ação de recebimento.
+ *
+ * O Mercado Livre só aceita essa mudança com o token do VENDEDOR do pedido.
+ * Então procuramos a conta vendedora entre as contas conectadas do próprio
+ * requisitante (útil para testes entre contas suas). Sem ela, avisamos.
+ */
+export const adminMarkDelivered = createServerFn({ method: "POST" })
+  .middleware([requireAdminUser])
+  .inputValidator((input: { orderId: string }) => ({ orderId: String(input.orderId) }))
+  .handler(async ({ data, context }) => {
+    const { db } = await import("./server/db.server");
+    const { getAccount, getAccountByMlUserId, mlFetch, marcarEnvioEntregue } = await import(
+      "./server/ml-api.server"
+    );
+    const { logAudit } = await import("./server/audit.server");
+    const { logEvent } = await import("./server/logs.server");
+
+    const { data: order } = await db("ml_orders")
+      .select("id, account_id, ml_order_id, shipping_id")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (!order) throw new Error("Pedido não encontrado.");
+
+    const conta = await requireOwnedAccount(context.user, order.account_id);
+    const ator = `centralml:${context.user.email}`;
+    const compradora = await getAccount(order.account_id);
+
+    // Pedido ao vivo: traz o id do envio e do VENDEDOR.
+    const vivo = await mlFetch(compradora, `/orders/${order.ml_order_id}`, { actor: ator });
+    const shipmentId = String((vivo.data as any)?.shipping?.id ?? order.shipping_id ?? "").trim();
+    const sellerId = String((vivo.data as any)?.seller?.id ?? "").trim();
+    if (!shipmentId) throw new Error("Este pedido não tem envio no Mercado Livre.");
+    if (!sellerId) throw new Error("Não foi possível identificar o vendedor deste pedido.");
+
+    const vendedora = await getAccountByMlUserId(sellerId);
+    if (!vendedora) {
+      throw new Error(
+        `Para marcar como entregue, conecte no Únific+ a conta VENDEDORA deste pedido (ID ${sellerId}). ` +
+          "O Mercado Livre só aceita essa ação com o token de quem vendeu.",
+      );
+    }
+    // A conta vendedora também precisa ser sua (ou você ser admin).
+    await requireOwnedAccount(context.user, vendedora.id);
+
+    const res = await marcarEnvioEntregue(vendedora, shipmentId, ator);
+
+    const detalhe = {
+      ml_order_id: order.ml_order_id,
+      ml_shipment_id: shipmentId,
+      seller_ml_user_id: sellerId,
+      buyer_ml_user_id: conta.ml_user_id,
+      http_status: res.status,
+      response: res.ok ? res.data : res.error,
+    };
+    await logAudit({
+      adminUserId: context.user.userId,
+      adminEmail: context.user.email,
+      ip: context.user.ip,
+      action: "pedido.marcar_entregue",
+      entity: "ml_orders",
+      entityId: order.id,
+      accountId: order.account_id,
+      success: res.ok,
+      detail: detalhe,
+    });
+    await logEvent({
+      category: "pedidos",
+      action: "pedido.marcar_entregue",
+      accountId: order.account_id,
+      mlUserId: conta.ml_user_id,
+      endpoint: `/shipments/${shipmentId}`,
+      method: "PUT",
+      httpStatus: res.status,
+      success: res.ok,
+      error: res.ok ? null : res.error,
+      actor: context.user.email,
+      ip: context.user.ip,
+    });
+
+    // NÃO alteramos o banco local quando o Mercado Livre recusa.
+    if (!res.ok) {
+      throw new Error(
+        `O Mercado Livre não aceitou marcar como entregue (${res.error ?? res.status}). ` +
+          "Isso só funciona em envios Mercado Envios 1 / envio próprio do vendedor.",
+      );
+    }
+
+    const agora = new Date().toISOString();
+    await db("ml_shipments")
+      .update({ status: "delivered", substatus: null, last_updated: agora })
+      .eq("account_id", order.account_id)
+      .eq("ml_shipment_id", shipmentId);
+
+    return { ok: true, shipmentId, entregueEm: agora };
+  });
+
 export const adminSyncAccount = createServerFn({ method: "POST" })
   .middleware([requireAdminUser])
   .inputValidator((input: { accountId: string; full?: boolean }) => ({

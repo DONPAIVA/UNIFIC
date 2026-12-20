@@ -94,6 +94,7 @@ import {
   adminErrors,
   adminLogs,
   adminMarkReceived,
+  adminMarkDelivered,
   adminMlAoVivo,
   adminResponderPergunta,
   adminOrder,
@@ -2208,12 +2209,36 @@ function PedidoDetalhe({ id, onBack }: { id: string; onBack: () => void }) {
     }
   };
 
+  const marcarEntregue = async () => {
+    if (
+      !confirm(
+        "Marcar o PRODUTO como RECEBIDO (envio entregue) no Mercado Livre?\n\nIsso NÃO envia avaliação — o feedback continua disponível depois.",
+      )
+    )
+      return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await adminMarkDelivered({ data: { orderId: id } });
+      setFeedback({ ok: true, text: "Produto marcado como recebido (envio entregue) no Mercado Livre." });
+      reload();
+    } catch (e) {
+      setFeedback({ ok: false, text: errorMessage(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} onRetry={reload} />;
   if (!data) return <Empty />;
 
   const o = data.order as any;
   const s = data.shipment as any;
+  const envioStatus = String(s?.status ?? "").toLowerCase();
+  const jaEntregue = envioStatus === "delivered";
+  const podeMarcarEntregue =
+    Boolean(o.shipping_id) && !jaEntregue && envioStatus !== "cancelled" && envioStatus !== "not_delivered";
 
   return (
     <>
@@ -2236,6 +2261,32 @@ function PedidoDetalhe({ id, onBack }: { id: string; onBack: () => void }) {
           <Field label="Feedback enviado" value={fmtDateTime(o.buyer_feedback_at)} />
           <Field label="Avaliação" value={o.buyer_feedback_rating || "—"} />
         </dl>
+
+        <div className="mt-4 rounded-lg border border-sky-200 bg-sky-50/50 p-4">
+          <p className="text-sm font-bold text-zinc-800">Receber o produto</p>
+          <p className="mt-0.5 text-xs text-zinc-700">
+            Marca o envio como <b>entregue</b> no Mercado Livre, sem enviar avaliação. Usa o token da conta
+            vendedora do pedido (precisa estar conectada no Únific+).
+          </p>
+          {jaEntregue ? (
+            <p className="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" /> Produto já recebido (envio entregue).
+            </p>
+          ) : podeMarcarEntregue ? (
+            <button
+              onClick={marcarEntregue}
+              disabled={busy}
+              className="mt-3 flex items-center gap-2 rounded-lg bg-[#1F5FD4] px-4 py-2 text-sm font-bold text-white hover:bg-[#1a4fb3] disabled:opacity-60"
+            >
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+              Receber produto (marcar como entregue)
+            </button>
+          ) : (
+            <p className="mt-3 text-xs text-zinc-700">
+              {o.shipping_id ? "O envio não pode mais ser marcado como entregue." : "Este pedido não tem envio."}
+            </p>
+          )}
+        </div>
 
         <div className="mt-4">
           {data.actions.canMarkReceived ? (
