@@ -18,12 +18,12 @@ export function Header() {
       <div className="mx-auto flex max-w-5xl flex-col items-center px-4">
        <div className="flex h-25 w-25 items-center justify-center rounded-lg bg-card shadow-lg overflow-hidden">
   <img
-    src="https://i.postimg.cc/JhRd8085/logo-unific.png"
-    alt="Únific+"
-    className="h-full w-auto object-contain p-1"
+    src="/logo-brasil-rastreios.webp"
+    alt="Brasil Rastreios"
+    className="h-full w-full object-contain"
   />
 </div>
-        <h1 className="mt-2 font-display text-xl font-bold tracking-tight">Únific+</h1>
+        <h1 className="mt-2 font-display text-xl font-bold tracking-tight">Brasil Rastreios</h1>
         <p className="text-[11px] font-semibold text-navy-foreground/70">
           Rastreamento profissional — sua carga em boas mãos
         </p>

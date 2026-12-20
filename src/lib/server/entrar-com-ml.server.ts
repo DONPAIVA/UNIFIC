@@ -2,7 +2,7 @@
 /**
  * "Entrar com o Mercado Livre".
  *
- * O visitante digita o código de rastreio, autoriza o Únific+ dentro do
+ * O visitante digita o código de rastreio, autoriza o Brasil Rastreios dentro do
  * Mercado Livre e volta já logado — sem formulário de cadastro no caminho.
  *
  * A identidade vem SEMPRE da conta que autorizou (validada pelo /users/me com
@@ -58,7 +58,7 @@ async function acharUsuarioPorEmail(email: string): Promise<string | null> {
 }
 
 /**
- * Devolve o cliente do Únific+ dono desta conta do Mercado Livre, criando-o
+ * Devolve o cliente do Brasil Rastreios dono desta conta do Mercado Livre, criando-o
  * quando ainda não existe.
  *
  * Ordem de busca, da mais confiável para a menos:

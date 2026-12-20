@@ -633,7 +633,7 @@ export async function fetchQuestion(account: MlAccount, questionId: string) {
  *
  * Endpoint oficial: DELETE /users/{user_id}/applications/{app_id}.
  * É o mesmo efeito de a pessoa remover o app em
- * "Minha conta → Segurança → Aplicativos conectados": o Únific+ some da lista
+ * "Minha conta → Segurança → Aplicativos conectados": o Brasil Rastreios some da lista
  * dela e os tokens morrem na hora.
  *
  * IRREVERSÍVEL pelo seu lado. Para voltar, só ela autorizando de novo.

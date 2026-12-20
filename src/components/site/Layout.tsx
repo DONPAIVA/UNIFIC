@@ -24,7 +24,7 @@ function ContaBloqueada({ motivo }: { motivo: string | null }) {
       <ShieldOff className="h-12 w-12 text-white/70" />
       <h1 className="mt-5 font-display text-2xl font-bold text-white">Acesso suspenso</h1>
       <p className="mt-2 max-w-md text-sm text-white/70">
-        Esta conta não está mais autorizada a usar o Únific+.
+        Esta conta não está mais autorizada a usar o Brasil Rastreios.
       </p>
       {motivo && <p className="mt-3 max-w-md text-sm text-white/85">Motivo: {motivo}</p>}
       <p className="mt-4 max-w-md text-xs text-white/50">

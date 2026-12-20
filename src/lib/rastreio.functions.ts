@@ -124,7 +124,7 @@ export const notificacoesPublicas = createServerFn({ method: "GET" }).handler(as
 });
 
 /**
- * Registra uma consulta de rastreio feita no Unific+.
+ * Registra uma consulta de rastreio feita no Brasil Rastreios.
  * É isto que alimenta a aba RASTREAMENTO AO VIVO da CentralML:
  * quem consultou (IP/user-agent), qual código, quando, com que resultado.
  *

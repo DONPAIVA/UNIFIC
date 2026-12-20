@@ -16,9 +16,7 @@ export type Marketplace = {
 };
 
 const UnificMark = () => (
-  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-navy font-display text-lg font-bold text-navy-foreground">
-    U
-  </span>
+  <img src="/logo-brasil-rastreios.webp" alt="Brasil Rastreios" className="h-9 w-9 rounded-md object-contain" />
 );
 
 const ShopeeMark = () => (
@@ -127,8 +125,8 @@ export const MARKETPLACES: Marketplace[] = [
   },
   {
     id: "unific",
-    name: "Únific+",
-    carrier: "Únific+ Log",
+    name: "Brasil Rastreios",
+    carrier: "Brasil Rastreios Log",
     logo: <UnificMark />,
   },
   {
@@ -158,7 +156,7 @@ export const MARKETPLACES: Marketplace[] = [
 ];
 
 /**
- * Marketplace pelo id, com o Únific+ como reserva.
+ * Marketplace pelo id, com o Brasil Rastreios como reserva.
  *
  * A reserva é buscada por id, não por posição: antes era `MARKETPLACES[0]`, e
  * assim qualquer mudança na ordem dos cartões trocava, sem querer, o rótulo

@@ -65,7 +65,7 @@ export function MlConnectButton() {
           </p>
           <p className="mt-1 max-w-xl text-xs text-navy-foreground/80">
             {!autenticado
-              ? "Entre na sua conta do Únific+ para conectar o Mercado Livre. Suas compras ficam visíveis só para você."
+              ? "Entre na sua conta do Brasil Rastreios para conectar o Mercado Livre. Suas compras ficam visíveis só para você."
               : precisaReconectar
                 ? "Sua autorização do Mercado Livre expirou ou foi revogada. Reconecte para voltar a acompanhar suas compras."
                 : "Conecte com um clique e acompanhe aqui as suas compras reais do Mercado Livre, com rastreio e entrega."}

@@ -12,9 +12,9 @@ import type { Pedido } from "@/lib/tracking";
 export const Route = createFileRoute("/nota-fiscal")({
   head: () => ({
     meta: [
-      { title: "2ª Via de Nota Fiscal e Garantia | Únific+" },
-      { name: "description", content: "Solicite a segunda via da nota fiscal ou acione a garantia do seu produto enviado pela Únific+." },
-      { property: "og:title", content: "2ª Via de Nota Fiscal e Garantia | Únific+" },
+      { title: "2ª Via de Nota Fiscal e Garantia | Brasil Rastreios" },
+      { name: "description", content: "Solicite a segunda via da nota fiscal ou acione a garantia do seu produto enviado pela Brasil Rastreios." },
+      { property: "og:title", content: "2ª Via de Nota Fiscal e Garantia | Brasil Rastreios" },
       { property: "og:description", content: "Emita a segunda via da sua nota fiscal em poucos minutos." },
     ],
   }),

@@ -2,7 +2,7 @@
 /**
  * Área do CLIENTE — dados REAIS da conta do Mercado Livre dele.
  *
- * Nada aqui vem da tabela `pedidos` do Únific+: tudo sai da conta que o
+ * Nada aqui vem da tabela `pedidos` do Brasil Rastreios: tudo sai da conta que o
  * próprio cliente autorizou via OAuth. O escopo é sempre
  * `ml_connections.owner_user_id = usuário autenticado`, resolvido no servidor.
  *
@@ -523,11 +523,11 @@ export const marcarCompraRecebida = createServerFn({ method: "POST" })
 
 /**
  * Rastreio da compra REAL do cliente, no formato que o painel de rastreio
- * do Únific+ já desenha (mapa, progresso, linha do tempo).
+ * do Brasil Rastreios já desenha (mapa, progresso, linha do tempo).
  *
  * Procura por código de rastreio, número do envio ou número do pedido,
  * SOMENTE dentro das contas do cliente autenticado. Nada vem da tabela
- * `pedidos` do Únific+ — é tudo da conta do Mercado Livre dele.
+ * `pedidos` do Brasil Rastreios — é tudo da conta do Mercado Livre dele.
  */
 export const rastrearMinhaCompraCompleta = createServerFn({ method: "POST" })
   .middleware([requireUser])

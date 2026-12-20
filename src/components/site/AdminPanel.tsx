@@ -655,7 +655,7 @@ export function AdminPanel({ onClose, modo = "tudo" }: { onClose: () => void; mo
 
   if (estado === "verificando") {
     return (
-      <Shell onClose={onClose} title="Painel Únific+ — Administração">
+      <Shell onClose={onClose} title="Painel Brasil Rastreios — Administração">
         <div className="flex justify-center py-10">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -665,7 +665,7 @@ export function AdminPanel({ onClose, modo = "tudo" }: { onClose: () => void; mo
 
   if (estado === "entrar") {
     return (
-      <Shell onClose={onClose} title="Painel Únific+ — Administração">
+      <Shell onClose={onClose} title="Painel Brasil Rastreios — Administração">
         <EntrarNoPainel onEntrou={() => void conferir()} />
       </Shell>
     );
@@ -673,14 +673,14 @@ export function AdminPanel({ onClose, modo = "tudo" }: { onClose: () => void; mo
 
   if (estado === "codigo") {
     return (
-      <Shell onClose={onClose} title="Painel Únific+ — Administração">
+      <Shell onClose={onClose} title="Painel Brasil Rastreios — Administração">
         <CodigoDoPainel onOk={() => void conferir()} onSair={() => void conferir()} />
       </Shell>
     );
   }
 
   return (
-    <Shell onClose={onClose} title="Painel Únific+ — Administração">
+    <Shell onClose={onClose} title="Painel Brasil Rastreios — Administração">
       <ChaveRastreioLivre />
 
       <div className="mb-4 flex flex-wrap gap-2">

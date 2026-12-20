@@ -17,7 +17,7 @@ import {
 } from "@/lib/cpf";
 
 export const Route = createFileRoute("/entrar")({
-  head: () => ({ meta: [{ title: "Entrar | Únific+" }] }),
+  head: () => ({ meta: [{ title: "Entrar | Brasil Rastreios" }] }),
   // Parâmetros vindos do rastreio de quem ainda não tem conta:
   // next=conectar abre já no modo "criar" e conecta o Mercado Livre no fim;
   // codigo é o rastreio digitado, guardado para retomar a busca depois.
@@ -273,7 +273,7 @@ function Entrar() {
           {modo === "entrar" ? "Entrar na sua conta" : "Criar sua conta"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Sua conta identifica você no Únific+. É ela que mantém seus pedidos do Mercado Livre separados dos de
+          Sua conta identifica você no Brasil Rastreios. É ela que mantém seus pedidos do Mercado Livre separados dos de
           qualquer outro cliente.
         </p>
 

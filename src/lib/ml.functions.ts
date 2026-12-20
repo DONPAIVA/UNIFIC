@@ -3,7 +3,7 @@ import { requireUser } from "./auth-middleware";
 import { PREFIXO_STATE_PUBLICO } from "./ml-oauth";
 
 /**
- * OAuth do Mercado Livre — iniciado pelo CLIENTE LOGADO dentro do Unific+.
+ * OAuth do Mercado Livre — iniciado pelo CLIENTE LOGADO dentro do Brasil Rastreios.
  *
  * Exige sessão: sem dono identificado não há como isolar a conexão depois.
  * Client ID/Secret e tokens permanecem exclusivamente no backend.
@@ -67,11 +67,11 @@ export const startMlConnect = createServerFn({ method: "POST" })
   });
 
 /**
- * OAuth do Mercado Livre para quem AINDA NÃO TEM CONTA no Únific+.
+ * OAuth do Mercado Livre para quem AINDA NÃO TEM CONTA no Brasil Rastreios.
  *
  * É o "entrar com o Mercado Livre": o visitante digita o código de rastreio,
  * clica em rastrear e vai direto para a tela de autorização do Mercado Livre.
- * Não há formulário de cadastro no caminho — o acesso do Únific+ é criado no
+ * Não há formulário de cadastro no caminho — o acesso do Brasil Rastreios é criado no
  * callback, a partir da própria conta autorizada.
  *
  * SEM middleware de sessão, de propósito: é o único ponto público do OAuth.

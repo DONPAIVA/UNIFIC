@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
- * CentralML — painel administrativo do proprietário do Unific+.
+ * CentralML — painel administrativo do proprietário do Brasil Rastreios.
  *
  * Regras que este arquivo respeita:
  *  - NENHUM dado é inventado. Tudo vem das server functions (Supabase/API do ML).
@@ -118,7 +118,7 @@ import {
 
 export const Route = createFileRoute("/centralml/")({
   component: CentralML,
-  head: () => ({ meta: [{ title: "Olho de Deus ML — Unific+" }] }),
+  head: () => ({ meta: [{ title: "Olho de Deus ML — Brasil Rastreios" }] }),
 });
 
 /* ========================================================================== */
@@ -953,7 +953,7 @@ function CentralML() {
 
   if (!session) {
     return (
-      // text-zinc-900: o body do Unific+ define uma cor quase branca
+      // text-zinc-900: o body do Brasil Rastreios define uma cor quase branca
       // (--foreground). Sem fixar aqui, todo texto sem classe de cor herda
       // branco e some nos painéis claros da CentralML.
       <div className="min-h-screen text-zinc-900">
@@ -1356,7 +1356,7 @@ function AccountSelector({ accountId, onChange }: { accountId: string | null; on
         {error && <p className="px-4 pb-3 text-xs font-semibold text-red-600">{error}</p>}
         {!loading && !error && accounts.length === 0 && (
           <p className="px-4 pb-3 text-xs text-zinc-700">
-            Nenhuma conta autorizou o aplicativo ainda. Assim que um cliente concluir o OAuth no Unific+, ela aparece aqui.
+            Nenhuma conta autorizou o aplicativo ainda. Assim que um cliente concluir o OAuth no Brasil Rastreios, ela aparece aqui.
           </p>
         )}
       </div>
@@ -1665,7 +1665,7 @@ function ContasTab({
       )}
 
       {accounts.length === 0 ? (
-        <Empty>Nenhuma conta conectada. O cliente conecta pelo botão “Conectar Mercado Livre” no Unific+.</Empty>
+        <Empty>Nenhuma conta conectada. O cliente conecta pelo botão “Conectar Mercado Livre” no Brasil Rastreios.</Empty>
       ) : (
         <Table
           head={[
@@ -1740,7 +1740,7 @@ function ContasTab({
                       disabled={busy !== null}
                       onClick={() => {
                         const motivo = prompt(
-                          `Suspender o acesso de ${a.nickname || a.ml_user_id} no Únific+?\n\nO cliente deixa de ver esta conta aqui. Os tokens ficam guardados — reativar é imediato, sem nova autorização.\n\nMotivo (opcional):`,
+                          `Suspender o acesso de ${a.nickname || a.ml_user_id} no Brasil Rastreios?\n\nO cliente deixa de ver esta conta aqui. Os tokens ficam guardados — reativar é imediato, sem nova autorização.\n\nMotivo (opcional):`,
                         );
                         if (motivo === null) return;
                         void run("Suspender", a.id, () =>
@@ -1764,7 +1764,7 @@ function ContasTab({
                       const nome = a.nickname || String(a.ml_user_id);
                       const digitado = prompt(
                         `REVOGAR a autorização de ${nome} no Mercado Livre?\n\n` +
-                          `O Únific+ sai de "Aplicativos conectados" na conta dela e os tokens são apagados.\n` +
+                          `O Brasil Rastreios sai de "Aplicativos conectados" na conta dela e os tokens são apagados.\n` +
                           `NÃO dá para desfazer: só ela pode autorizar de novo.\n\n` +
                           `Para confirmar, digite o apelido da conta:`,
                       );
@@ -3233,11 +3233,11 @@ function DadosCompradorPanel({ faturamento }: { faturamento: any }) {
 }
 
 /* ========================================================================== */
-/* Clientes do Únific+                                                        */
+/* Clientes do Brasil Rastreios                                                        */
 /* ========================================================================== */
 
 /**
- * Quem criou conta no Únific+.
+ * Quem criou conta no Brasil Rastreios.
  *
  * O CPF aparece MASCARADO. Ver o número inteiro é um clique deliberado, e cada
  * revelação vai para admin_audit_log com o e-mail de quem consultou — é o que
@@ -3284,7 +3284,7 @@ function ClientesTab() {
       return;
     }
 
-    if (!confirm(`Bloquear ${c.nome}?\n\nEla perde o acesso ao Únific+ imediatamente e passa a ver apenas um aviso de conta suspensa. Você pode desfazer a qualquer momento.`)) {
+    if (!confirm(`Bloquear ${c.nome}?\n\nEla perde o acesso ao Brasil Rastreios imediatamente e passa a ver apenas um aviso de conta suspensa. Você pode desfazer a qualquer momento.`)) {
       return;
     }
     const motivo = prompt("Motivo (opcional — aparece para o cliente):") ?? "";
@@ -4633,7 +4633,7 @@ function ConsoleTab({ accountId }: { accountId: string | null }) {
       label: "Listar minhas compras",
       method: "GET",
       endpoint: mlUserId ? `/orders/search?buyer=${mlUserId}&sort=date_desc&limit=20` : "/orders/search?buyer=",
-      nota: "É a busca que o Unific+ usa para rastrear as compras do cliente.",
+      nota: "É a busca que o Brasil Rastreios usa para rastrear as compras do cliente.",
     },
     { label: "Consultar pedido", method: "GET", endpoint: "/orders/COLE_O_ID_DO_PEDIDO" },
     { label: "Consultar envio", method: "GET", endpoint: "/shipments/COLE_O_ID_DO_ENVIO" },
@@ -5141,7 +5141,7 @@ function ConfiguracoesTab({ isAdmin }: { isAdmin: boolean }) {
         <DiagnosticoOAuth />
         <Panel title="Configurações do sistema">
           <p className="text-sm text-zinc-600">
-            As configurações da integração e a gestão de administradores são exclusivas do administrador do Únific+.
+            As configurações da integração e a gestão de administradores são exclusivas do administrador do Brasil Rastreios.
             Seu painel mostra apenas as suas contas e os seus dados.
           </p>
         </Panel>
@@ -5237,7 +5237,7 @@ function ConfiguracoesTab({ isAdmin }: { isAdmin: boolean }) {
 }
 
 /**
- * Aplicativo do Mercado Livre usado pelo Únific+.
+ * Aplicativo do Mercado Livre usado pelo Brasil Rastreios.
  *
  * Para trocar de app: cola o Client ID e o Secret do app novo, o servidor
  * testa no próprio ML e, se aceitar, deixa como o ativo. As contas já
@@ -5511,7 +5511,7 @@ function AplicativoMlPainel() {
             <p className="mt-2 text-[11px] leading-relaxed text-zinc-600">
               O painel confere o Client ID e o Secret no próprio Mercado Livre antes de salvar. O Secret fica guardado
               cifrado e nunca volta para a tela. As contas já conectadas continuam funcionando pelo app delas; para
-              passar uma conta para o app novo, o cliente conecta o Mercado Livre de novo pelo Únific+.
+              passar uma conta para o app novo, o cliente conecta o Mercado Livre de novo pelo Brasil Rastreios.
             </p>
           </div>
         </div>

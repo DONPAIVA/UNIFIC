@@ -28,7 +28,7 @@ import {
 export const Route = createFileRoute("/meus-pedidos")({
   head: () => ({
     meta: [
-      { title: "Minhas Compras | Únific+" },
+      { title: "Minhas Compras | Brasil Rastreios" },
       { name: "description", content: "Acompanhe suas compras reais do Mercado Livre: pedido, envio, rastreio e entrega." },
     ],
   }),

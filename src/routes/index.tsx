@@ -11,13 +11,13 @@ import { logAcesso } from "@/lib/acessos.functions";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Únific+ | Rastreamento de Encomendas em Tempo Real" },
+      { title: "Brasil Rastreios | Rastreamento de Encomendas em Tempo Real" },
       {
         name: "description",
         content:
           "Rastreie sua encomenda do Mercado Livre, Shopee, Amazon, OLX e Magalu em tempo real, com mapa ao vivo e entrega garantida em 15 dias.",
       },
-      { property: "og:title", content: "Únific+ | Rastreamento de Encomendas em Tempo Real" },
+      { property: "og:title", content: "Brasil Rastreios | Rastreamento de Encomendas em Tempo Real" },
       { property: "og:description", content: "Rastreie sua encomenda do Mercado Livre, Shopee, Amazon, OLX e Magalu em tempo real, com mapa ao vivo e entrega garantida em 15 dias." },
     ],
   }),

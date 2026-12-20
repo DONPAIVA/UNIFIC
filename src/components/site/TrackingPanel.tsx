@@ -538,7 +538,7 @@ export function TrackingPanel() {
       {aguardandoAutorizacao && !conectado && (
         <div className="mx-auto mt-5 max-w-2xl rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-center">
           <p className="text-sm font-semibold">
-            Para ver o rastreio {aguardandoAutorizacao}, autorize o Únific+ na sua conta do Mercado Livre.
+            Para ver o rastreio {aguardandoAutorizacao}, autorize o Brasil Rastreios na sua conta do Mercado Livre.
           </p>
           <button
             type="button"

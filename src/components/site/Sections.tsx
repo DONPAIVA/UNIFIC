@@ -8,7 +8,7 @@ const FAQ = [
   },
   {
     q: "Qual é o prazo de entrega dos pedidos?",
-    a: "Todos os pedidos Únific+ são entregues em até 15 dias corridos contados da data de postagem. A barra de progresso indica exatamente quanto falta.",
+    a: "Todos os pedidos Brasil Rastreios são entregues em até 15 dias corridos contados da data de postagem. A barra de progresso indica exatamente quanto falta.",
   },
   {
     q: "Por que não consigo fazer o rastreamento?",
@@ -86,8 +86,8 @@ export function Footer() {
     <footer className="bg-card text-card-foreground">
       <div className="mx-auto grid max-w-5xl gap-6 px-5 py-8 sm:grid-cols-3">
         <div>
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-navy font-display font-bold text-navy-foreground">U</div>
-          <p className="mt-2 font-display text-sm font-bold">Únific+</p>
+          <img src="/logo-brasil-rastreios.webp" alt="Brasil Rastreios" className="h-14 w-14 rounded-md object-contain" />
+          <p className="mt-2 font-display text-sm font-bold">Brasil Rastreios</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Líder em logística e rastreamento profissional, garantindo que sua encomenda chegue com segurança e
             transparência.
@@ -103,7 +103,7 @@ export function Footer() {
         </div>
       </div>
       <p className="border-t border-border py-4 text-center text-[11px] text-muted-foreground">
-        © Únific+ Logística e parcerias transportadoras Ltda 2026 Brasil — Todos os direitos reservados
+        © Brasil Rastreios Logística e parcerias transportadoras Ltda 2026 Brasil — Todos os direitos reservados
       </p>
     </footer>
   );

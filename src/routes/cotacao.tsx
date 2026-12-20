@@ -10,10 +10,10 @@ import { money } from "@/lib/tracking";
 export const Route = createFileRoute("/cotacao")({
   head: () => ({
     meta: [
-      { title: "Cotação de Frete | Únific+ Logística" },
+      { title: "Cotação de Frete | Brasil Rastreios Logística" },
       { name: "description", content: "Calcule o valor e o prazo de entrega do seu envio e consulte fretes pendentes por CPF." },
-      { property: "og:title", content: "Cotação de Frete | Únific+ Logística" },
-      { property: "og:description", content: "Calcule valor e prazo do seu frete com a Únific+." },
+      { property: "og:title", content: "Cotação de Frete | Brasil Rastreios Logística" },
+      { property: "og:description", content: "Calcule valor e prazo do seu frete com a Brasil Rastreios." },
     ],
   }),
   component: CotacaoPage,

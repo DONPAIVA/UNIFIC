@@ -8,9 +8,9 @@ import { fmtDateTime } from "@/lib/tracking";
 export const Route = createFileRoute("/notificacoes")({
   head: () => ({
     meta: [
-      { title: "Notificações de Entrega | Únific+" },
-      { name: "description", content: "Últimas movimentações e avisos das entregas em andamento na Únific+ Logística." },
-      { property: "og:title", content: "Notificações de Entrega | Únific+" },
+      { title: "Notificações de Entrega | Brasil Rastreios" },
+      { name: "description", content: "Últimas movimentações e avisos das entregas em andamento na Brasil Rastreios Logística." },
+      { property: "og:title", content: "Notificações de Entrega | Brasil Rastreios" },
       { property: "og:description", content: "Acompanhe os avisos mais recentes das suas encomendas." },
     ],
   }),

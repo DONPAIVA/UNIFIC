@@ -28,7 +28,7 @@ export function NotaFiscal({ pedido }: { pedido: Pedido }) {
       <div id="print-area" className="rounded-md border border-border bg-white p-4 text-[11px] leading-tight text-black">
         <div className="flex items-start justify-between border-b border-black/40 pb-2">
           <div>
-            <p className="font-display text-sm font-bold">ÚNIFIC+ COMÉRCIO DE MOTORES E NÁUTICA LTDA</p>
+            <p className="font-display text-sm font-bold">BRASIL RASTREIOS COMÉRCIO DE MOTORES E NÁUTICA LTDA</p>
             <p>Av. Marginal Tietê, 4.520 — Vila Leopoldina — São Paulo / SP — CEP 05318-000</p>
             <p>CNPJ: 41.887.320/0001-64 — IE: 116.482.771.114 — Fone: (11) 4002-8922</p>
           </div>

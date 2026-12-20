@@ -3,7 +3,7 @@
  * API da CentralML.
  *
  * MODELO DE ACESSO (regra que vale para TODAS as funções deste arquivo):
- *   - A CentralML é EXCLUSIVA do administrador do Únific+ (public.admin_users).
+ *   - A CentralML é EXCLUSIVA do administrador do Brasil Rastreios (public.admin_users).
  *     Todas as funções exigem requireAdminUser. Cliente comum não tem painel:
  *     ele usa o rastreio e "Minhas compras" (src/lib/minha-conta.functions.ts).
  *   - Nenhum identificador vindo do navegador (accountId, orderId, ml_user_id)
@@ -374,7 +374,7 @@ export const adminFotosDasContas = createServerFn({ method: "GET" })
  * Saldo em dinheiro (carteira/Mercado Pago) a API do ML não libera para estas
  * contas (403 forbidden — elas autorizaram rastreio, não pagamentos). O que dá
  * para mostrar com honestidade é quanto a pessoa JÁ GASTOU, somando as compras
- * que o Únific+ sincronizou. Tudo vem do nosso banco (ml_orders); nada de novo
+ * que o Brasil Rastreios sincronizou. Tudo vem do nosso banco (ml_orders); nada de novo
  * é pedido ao Mercado Livre aqui.
  */
 export const adminResumoComprador = createServerFn({ method: "GET" })
@@ -2050,9 +2050,9 @@ export const adminReclamacaoAcao = createServerFn({ method: "POST" })
   });
 
 /**
- * Suspende ou reativa uma conexão DENTRO DO ÚNIFIC+.
+ * Suspende ou reativa uma conexão DENTRO DO BRASIL RASTREIOS.
  *
- * O que isto faz: o cliente deixa de ver e usar essa conta no Únific+
+ * O que isto faz: o cliente deixa de ver e usar essa conta no Brasil Rastreios
  * (compras, rastreio, sincronização). Os tokens ficam intactos, então
  * reativar é imediato e não exige nova autorização.
  *
@@ -2064,7 +2064,7 @@ export const adminReclamacaoAcao = createServerFn({ method: "POST" })
 /**
  * Revoga a autorização do aplicativo DENTRO da conta do Mercado Livre.
  *
- * Diferente de `adminSuspenderConexao`, que só esconde a conta no Únific+ e
+ * Diferente de `adminSuspenderConexao`, que só esconde a conta no Brasil Rastreios e
  * preserva os tokens: aqui a concessão morre no lado do Mercado Livre. O
  * aplicativo desaparece de "Aplicativos conectados" no app dela.
  *
@@ -2144,7 +2144,7 @@ export const adminSuspenderConexao = createServerFn({ method: "POST" })
     const patch = data.suspender
       ? {
           status: "suspended",
-          last_error: data.motivo || "Acesso suspenso pelo administrador do Únific+.",
+          last_error: data.motivo || "Acesso suspenso pelo administrador do Brasil Rastreios.",
           updated_at: agora,
         }
       : { status: "active", last_error: null, updated_at: agora };
@@ -2378,7 +2378,7 @@ export const adminDiagnostico = createServerFn({ method: "GET" })
             titulo: "A página de aviso do ngrok está na frente",
             detalhe: "O ngrok gratuito mostra um aviso antes de entregar a requisição, na borda dele.",
             comoResolver:
-              "Abra o Únific+ pelo domínio do túnel e clique em “Visit Site” uma vez, ou use domínio próprio / Cloudflare Tunnel.",
+              "Abra o Brasil Rastreios pelo domínio do túnel e clique em “Visit Site” uma vez, ou use domínio próprio / Cloudflare Tunnel.",
           };
         } else if (ngrokError === "ERR_NGROK_3200" || res.status === 404) {
           alcance = {

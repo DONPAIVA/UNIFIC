@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
- * Cadastro do cliente do Únific+.
+ * Cadastro do cliente do Brasil Rastreios.
  *
  * Como nos demais arquivos `*.functions.ts`, tudo que toca o banco entra por
  * import DINÂMICO: este arquivo é alcançável pelo bundle do navegador, e um
@@ -167,7 +167,7 @@ export const meuPerfil = createServerFn({ method: "GET" })
 /* -------------------------------------------------------------------------- */
 
 /**
- * Lista os clientes que criaram conta no Únific+.
+ * Lista os clientes que criaram conta no Brasil Rastreios.
  *
  * O CPF sai MASCARADO (123.***.**9-09). Ver o número inteiro exige uma
  * chamada separada (`adminRevelarCpf`), que fica registrada na auditoria —

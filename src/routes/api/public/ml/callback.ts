@@ -274,9 +274,9 @@ async function tratarCallback(request: Request): Promise<Response> {
             action: "oauth.conta_de_outro_cliente",
             mlUserId,
             success: false,
-            error: "ml_user_id já vinculado a outro usuário do Unific+.",
+            error: "ml_user_id já vinculado a outro usuário do Brasil Rastreios.",
           });
-          return back("Esta conta do Mercado Livre já está conectada em outro cadastro do Unific+.");
+          return back("Esta conta do Mercado Livre já está conectada em outro cadastro do Brasil Rastreios.");
         }
 
         const linhaConexao = {

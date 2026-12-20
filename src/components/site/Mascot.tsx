@@ -8,7 +8,7 @@ import mascoteBoneco from "@/assets/mascote-boneco.png";
 const AdminPanel = lazy(() => import("./AdminPanel").then((m) => ({ default: m.AdminPanel })));
 
 const FALAS = [
-  "Oi! Eu sou o Téo, mascote da Únific+ 👋",
+  "Oi! Eu sou o Téo, mascote da Brasil Rastreios 👋",
   "Posso te ajudar a rastrear seu pedido agora mesmo.",
   "Digite seu código de rastreio no campo do topo da página.",
   "Escolhi o marketplace certo? Mercado Livre, Shopee, Amazon e OLX também funcionam!",
@@ -103,7 +103,7 @@ export function Mascot() {
         {chat && (
           <div className="mb-1 w-[17rem] animate-scale-in overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl">
             <div className="flex items-center justify-between bg-primary px-3 py-2 text-primary-foreground">
-              <p className="text-sm font-bold">Téo · Atendimento Únific+</p>
+              <p className="text-sm font-bold">Téo · Atendimento Brasil Rastreios</p>
               <button onClick={() => setChat(false)} aria-label="Fechar chat" className="opacity-80 hover:opacity-100">
                 <X className="h-4 w-4" />
               </button>
@@ -138,7 +138,7 @@ export function Mascot() {
           </span>
           <img
             src={mascoteBoneco}
-            alt="Téo, mascote boneco entregador da Únific+, em pé segurando uma caixa"
+            alt="Téo, mascote boneco entregador da Brasil Rastreios, em pé segurando uma caixa"
             loading="lazy"
             width={768}
             height={1280}
