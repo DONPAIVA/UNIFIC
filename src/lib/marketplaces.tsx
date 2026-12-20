@@ -3,6 +3,7 @@ import React from "react";
 export type MarketplaceId =
   | "unific"
   | "mercado_livre"
+  | "shein"
   | "shopee"
   | "amazon"
   | "olx"
@@ -19,6 +20,10 @@ const UnificMark = () => (
   <span className="flex h-9 w-12 items-center justify-center rounded-md bg-navy p-0.5">
     <img src="/logo-brasil-rastreios-v2.webp" alt="" aria-hidden="true" className="h-full w-full object-contain" />
   </span>
+);
+
+const SheinMark = () => (
+  <span className="font-display text-lg font-black tracking-[0.12em] text-black">SHEIN</span>
 );
 
 const ShopeeMark = () => (
@@ -126,10 +131,10 @@ export const MARKETPLACES: Marketplace[] = [
     logo: <MercadoLivreMark />,
   },
   {
-    id: "unific",
-    name: "Brasil Rastreios",
-    carrier: "Brasil Rastreios Log",
-    logo: <UnificMark />,
+    id: "shein",
+    name: "Shein",
+    carrier: "Shein Entregas",
+    logo: <SheinMark />,
   },
   {
     id: "shopee",
@@ -158,6 +163,18 @@ export const MARKETPLACES: Marketplace[] = [
 ];
 
 /**
+ * "Brasil Rastreios" (id "unific") saiu da escolha de loja, mas continua
+ * existindo: pedidos antigos gravados com esse id seguem com nome e logo, e
+ * ele é a reserva para marketplace desconhecido ou vazio.
+ */
+const RESERVA: Marketplace = {
+  id: "unific",
+  name: "Brasil Rastreios",
+  carrier: "Brasil Rastreios Log",
+  logo: <UnificMark />,
+};
+
+/**
  * Marketplace pelo id, com o Brasil Rastreios como reserva.
  *
  * A reserva é buscada por id, não por posição: antes era `MARKETPLACES[0]`, e
@@ -165,6 +182,4 @@ export const MARKETPLACES: Marketplace[] = [
  * exibido para pedido com marketplace desconhecido ou vazio.
  */
 export const getMarketplace = (id: string): Marketplace =>
-  MARKETPLACES.find((m) => m.id === id) ??
-  MARKETPLACES.find((m) => m.id === "unific") ??
-  MARKETPLACES[0]!;
+  MARKETPLACES.find((m) => m.id === id) ?? RESERVA;

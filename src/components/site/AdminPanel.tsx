@@ -11,7 +11,7 @@ import {
   adminSalvarPedido,
 } from "@/lib/pedidos.functions";
 import { lookupCep, maskCep, onlyDigits, type CepInfo } from "@/lib/cep";
-import { MARKETPLACES } from "@/lib/marketplaces";
+import { MARKETPLACES, getMarketplace } from "@/lib/marketplaces";
 import {
   eventosDoPedido,
   fmtDate,
@@ -582,7 +582,7 @@ const STATUSES = ["Aguardando postagem", "Em trânsito", "Saiu para entrega", "E
 
 const empty = {
   tracking_code: "",
-  marketplace: "unific",
+  marketplace: "mercado_livre",
   sender: "Centro de CDI SP",
   recipient: "",
   dest_address: "",
@@ -862,6 +862,10 @@ function PedidosAdmin({ modo = "tudo" }: { modo?: "tudo" | "recentes" }) {
                 {MARKETPLACES.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}</option>
                 ))}
+                {/* Pedido antigo com loja que saiu da lista: mantém o valor dele. */}
+                {!MARKETPLACES.some((m) => m.id === form.marketplace) && (
+                  <option value={form.marketplace}>{getMarketplace(form.marketplace).name}</option>
+                )}
               </select>
             </label>
             <label className="text-xs font-semibold">
@@ -995,7 +999,7 @@ function PedidosAdmin({ modo = "tudo" }: { modo?: "tudo" | "recentes" }) {
                       é o total de rastreios cadastrados. */}
                   <td className="p-2 font-mono font-bold text-muted-foreground">{numero}</td>
                   <td className="p-2 font-bold">{p.tracking_code}</td>
-                  <td className="p-2">{MARKETPLACES.find((m) => m.id === p.marketplace)?.name ?? p.marketplace}</td>
+                  <td className="p-2">{getMarketplace(p.marketplace).name}</td>
                   <td className="p-2">{p.recipient}</td>
                   <td className="p-2">{p.dest_city}/{p.dest_state}</td>
                   <td className="p-2">{fmtDate(p.ship_date)}</td>
