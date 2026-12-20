@@ -86,7 +86,9 @@ export function Footer() {
     <footer className="bg-card text-card-foreground">
       <div className="mx-auto grid max-w-5xl gap-6 px-5 py-8 sm:grid-cols-3">
         <div>
-          <img src="/logo-brasil-rastreios.webp" alt="Brasil Rastreios" className="h-14 w-14 rounded-md object-contain" />
+          <div className="inline-flex rounded-md bg-navy px-2 py-1.5">
+            <img src="/logo-brasil-rastreios.webp" alt="Brasil Rastreios" className="h-12 w-auto object-contain" />
+          </div>
           <p className="mt-2 font-display text-sm font-bold">Brasil Rastreios</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Líder em logística e rastreamento profissional, garantindo que sua encomenda chegue com segurança e

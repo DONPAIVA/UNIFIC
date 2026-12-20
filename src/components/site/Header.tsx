@@ -16,13 +16,11 @@ export function Header() {
   return (
     <header className="bg-navy/75 pt-6 text-navy-foreground backdrop-blur-sm">
       <div className="mx-auto flex max-w-5xl flex-col items-center px-4">
-       <div className="flex h-25 w-25 items-center justify-center rounded-lg bg-card shadow-lg overflow-hidden">
-  <img
-    src="/logo-brasil-rastreios.webp"
-    alt="Brasil Rastreios"
-    className="h-full w-full object-contain"
-  />
-</div>
+        <img
+          src="/logo-brasil-rastreios.webp"
+          alt="Brasil Rastreios"
+          className="h-28 w-auto object-contain drop-shadow-lg"
+        />
         <h1 className="mt-2 font-display text-xl font-bold tracking-tight">Brasil Rastreios</h1>
         <p className="text-[11px] font-semibold text-navy-foreground/70">
           Rastreamento profissional — sua carga em boas mãos

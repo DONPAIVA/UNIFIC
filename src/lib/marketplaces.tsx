@@ -16,7 +16,9 @@ export type Marketplace = {
 };
 
 const UnificMark = () => (
-  <img src="/logo-brasil-rastreios.webp" alt="Brasil Rastreios" className="h-9 w-9 rounded-md object-contain" />
+  <span className="flex h-9 w-12 items-center justify-center rounded-md bg-navy p-0.5">
+    <img src="/logo-brasil-rastreios.webp" alt="" aria-hidden="true" className="h-full w-full object-contain" />
+  </span>
 );
 
 const ShopeeMark = () => (
