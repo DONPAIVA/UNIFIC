@@ -612,30 +612,6 @@ export function submitOrderFeedback(
   });
 }
 
-/**
- * Marca o ENVIO como ENTREGUE (recebimento do produto), separado do feedback.
- * Endpoint: PUT /shipments/{shipmentId}  body { status: "delivered" }.
- *
- * Só o VENDEDOR pode fazer isso, e só em envios que ele mesmo controla
- * (Mercado Envios 1 / envio próprio — mode "me1" ou "custom"). Em ME2/Full o
- * status vem da transportadora e o Mercado Livre recusa. Por isso `account`
- * aqui deve ser a conta VENDEDORA do pedido, não a compradora.
- */
-export function marcarEnvioEntregue(account: MlAccount, shipmentId: string, actor?: string) {
-  return mlFetch(account, `/shipments/${shipmentId}`, {
-    method: "PUT",
-    body: JSON.stringify({ status: "delivered" }),
-    ...(actor ? { actor } : {}),
-  });
-}
-
-/** Status de envio em que ainda faz sentido marcar como entregue. */
-export function canMarkDelivered(shipment: { status?: string | null } | null | undefined) {
-  if (!shipment) return false;
-  const status = (shipment.status ?? "").toLowerCase();
-  return !["delivered", "cancelled", "not_delivered"].includes(status);
-}
-
 /** Regra de elegibilidade da ação "Marcar como recebido" (feedback do comprador). */
 export function canMarkReceived(order: {
   ml_order_id?: string | null;
