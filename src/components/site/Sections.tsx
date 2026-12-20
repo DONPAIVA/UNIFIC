@@ -87,7 +87,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-5xl gap-6 px-5 py-8 sm:grid-cols-3">
         <div>
           <div className="inline-flex rounded-md bg-navy px-2 py-1.5">
-            <img src="/logo-brasil-rastreios.webp" alt="Brasil Rastreios" className="h-12 w-auto object-contain" />
+            <img src="/logo-brasil-rastreios-v2.webp" alt="Brasil Rastreios" className="h-12 w-auto object-contain" />
           </div>
           <p className="mt-2 font-display text-sm font-bold">Brasil Rastreios</p>
           <p className="mt-1 text-xs text-muted-foreground">

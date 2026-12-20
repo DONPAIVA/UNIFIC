@@ -17,7 +17,7 @@ export type Marketplace = {
 
 const UnificMark = () => (
   <span className="flex h-9 w-12 items-center justify-center rounded-md bg-navy p-0.5">
-    <img src="/logo-brasil-rastreios.webp" alt="" aria-hidden="true" className="h-full w-full object-contain" />
+    <img src="/logo-brasil-rastreios-v2.webp" alt="" aria-hidden="true" className="h-full w-full object-contain" />
   </span>
 );
 

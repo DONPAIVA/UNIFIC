@@ -101,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@600;700&display=swap",
       },
-      { rel: "icon", href: "/logo-brasil-rastreios.webp", type: "image/webp" },
+      { rel: "icon", href: "/logo-brasil-rastreios-v2.webp", type: "image/webp" },
     ],
   }),
   shellComponent: RootShell,

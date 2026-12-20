@@ -17,7 +17,7 @@ export function Header() {
     <header className="bg-navy/75 pt-6 text-navy-foreground backdrop-blur-sm">
       <div className="mx-auto flex max-w-5xl flex-col items-center px-4">
         <img
-          src="/logo-brasil-rastreios.webp"
+          src="/logo-brasil-rastreios-v2.webp"
           alt="Brasil Rastreios"
           className="h-28 w-auto object-contain drop-shadow-lg"
         />
