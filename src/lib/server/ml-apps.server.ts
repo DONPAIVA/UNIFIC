@@ -111,6 +111,10 @@ export async function appAtivo(): Promise<AppMl> {
 /**
  * App que deve renovar o token de uma conta (ou concluir uma autorização).
  * Sem registro de app: o do .env, que é quem autorizou as contas antigas.
+ *
+ * Se o app da conta não está configurado aqui, LANÇA em vez de tentar com o
+ * ativo: o Mercado Livre responderia `invalid_grant` e a conta seria marcada
+ * como "reautorização necessária" sem ninguém ter revogado nada.
  */
 export async function appDaConta(appClientId?: string | null): Promise<AppMl> {
   const { secrets } = await carregar();
@@ -122,7 +126,9 @@ export async function appDaConta(appClientId?: string | null): Promise<AppMl> {
   } else if (doEnv) {
     return doEnv;
   }
-  return appAtivo();
+  throw new Error(
+    "Esta conta foi autorizada por outro aplicativo do Mercado Livre, que não está configurado aqui. O dono precisa conectar de novo pelo aplicativo atual.",
+  );
 }
 
 /* -------------------------------------------------------------------------- */
